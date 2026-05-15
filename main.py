@@ -7,30 +7,34 @@ tg = telebot.TeleBot(CONFIG)
 
 @tg.message_handler(commands=['start'])
 def start(message):
-    tg.reply_to(message, 'Welcome! You are in our app, where you can convert current currency.')
-
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
-    btn1 = types.KeyboardButton('₽ TO $')
-    btn2 = types.KeyboardButton('$ TO ₽')
+    btn1 = types.KeyboardButton('£ TO $')
+    btn2 = types.KeyboardButton('$ TO £')
     markup.add(btn1, btn2)
+
+    tg.reply_to(message, 'Welcome! You are in our app, where you can convert current currency.', reply_markup=markup)
 
 @tg.message_handler(content_types=['text'])
 def handle_text(message):
-    if message.text == '₽ TO $':
-        call_API()
-    elif message.text == '$ TO ₽':
-        call_API()
+    if message.text == '£ TO $':
+        res = call_API('Dol')
+        tg.send_message(message.chat.id, f'{res}')
+    elif message.text == '$ TO £':
+        res = call_API('Gbp')
+        tg.send_message(message.chat.id, f'{res}')
 
-@tg.message_handler(commands=['show'])
-def show(msg):
-    res = call_API()
-    tg.reply_to(msg, res)
-
-def call_API():
+def call_API(val):
     url = 'https://www.cbr-xml-daily.ru/daily_json.js'
     res = requests.get(url)
     data = res.json()
-    return data['Valute']['USD']['Value']
+    preced = []
+    if val == 'Gbp': 
+        preced.append(f'{data['Valute']['USD']['Value']}$ TO ')
+        preced.append(f'{data['Valute']['GBP']['Value']}£')
+    else:
+        preced.append(f'{data['Valute']['GBP']['Value']}£ TO ')
+        preced.append(f'{data['Valute']['USD']['Value']}$')
+    return ''.join(preced)
 
 tg.polling()
 
