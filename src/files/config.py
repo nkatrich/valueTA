@@ -1,1 +1,1 @@
-CONFIG = '8773569846:AAE2IlI7uxoZwOrDBrgrrCQyvyK1yIniOco'
+CONFIG = ''
